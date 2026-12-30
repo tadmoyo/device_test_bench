@@ -2,6 +2,8 @@
 
 A device simulation and automated testing platform built with **C++** and **C# / .NET**.
 
+![The test bench app after testing a faulty relay: 12 of 14 tests passed, with a failed test in red](docs/app-broken.png)
+
 ---
 
 Author: Tadiwanashe A. Moyo\
@@ -14,9 +16,9 @@ Last Modified: 12/29/2026
 
 Device Test Bench is a project designed to do a simple simulation of power grid devices and automatically test their behaviours.
 
-It will have two programs:\
-A **C# / .NET desktop application** which will communicate with the C++ program, executing automated test cases, evaluating the results, and generating the **PASS / FAIL report**.\
-A **C++ program** which will be the simulated power grid device, implementing the device's internal logic and responding to commands. 
+It has two programs:\
+A **C# / .NET desktop application** which communicates with the C++ program, executes automated test cases, evaluates the results, and generates the **PASS / FAIL report**.\
+A **C++ program** which is the simulated power grid device. It implements the device's internal logic and responds to commands.
 
 The project provides a simple environment for developing, testing, and validating device behavior without requiring physical electrical equipment.
 
@@ -58,6 +60,24 @@ dotnet run --project bench/TestBench.App
 
 To see the bench catch a fault, stop the relay with Ctrl+C and start it with `./bin/main.exe --broken`. That relay forgets to restart its timing when the current drops, so two short, harmless spikes cause a false trip. Two tests should fail.
 
+## Run the tests
+
+Build the relay first, as shown above, then:
+
+```powershell
+dotnet test bench
+```
+
+This runs 12 tests. It starts the real relay by itself and checks that the bench passes a good relay and fails the broken one.
+
+The C++ code has 22 more unit tests. They use GoogleTest and need CMake 3.24 or newer:
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release
+```
+
 ## System Architecture
 
 The project consists of two primary components:
@@ -88,7 +108,7 @@ Responsibilities:
 
 ## Communication
 
-The C++ device and C# desktop application will communicate through a local TCP connection.
+The C++ device and C# desktop application communicate through a local TCP connection.
 
 Communication configuration:
 
@@ -96,7 +116,7 @@ Communication configuration:
 |---|---|
 | Protocol | TCP |
 | Host | 127.0.0.1 (localhost) |
-| Port | 5000 (provisional) |
+| Port | 5000 by default |
 | Message format | Text-based commands |
 | Message delimiter | Newline (`\n`) |
 
