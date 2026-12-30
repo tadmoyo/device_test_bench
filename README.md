@@ -6,7 +6,7 @@ A device simulation and automated testing platform built with **C++** and **C# /
 
 Author: Tadiwanashe A. Moyo\
 Date Created: 12/22/2026\
-Last Modified: 12/22/2026
+Last Modified: 12/29/2026
 
 ---
 
@@ -27,6 +27,36 @@ The project provides a simple environment for developing, testing, and validatin
 - Establish communication between C++ and C# applications.
 - Design and execute automated test cases.
 - Practice software integration, debugging, and test automation.
+
+## Development Focus
+
+This project is intended to provide practical experience in:
+
+- C++ application development.
+- C# and .NET desktop development.
+- TCP client-server communication.
+- Software integration.
+- Automated testing and test case design.
+- Debugging and error handling.
+- Object-oriented programming.
+- Software architecture and modular design.
+
+## Run it
+
+You need g++ 13 or newer and the .NET 10 SDK. From this directory, in PowerShell:
+
+```powershell
+g++ -std=c++17 -static -Iheaders source/*.cpp app/main.cpp -lws2_32 -o bin/main.exe
+./bin/main.exe
+```
+
+Leave the relay running. In a second terminal, start the app and choose **Run tests**:
+
+```powershell
+dotnet run --project bench/TestBench.App
+```
+
+To see the bench catch a fault, stop the relay with Ctrl+C and start it with `./bin/main.exe --broken`. That relay forgets to restart its timing when the current drops, so two short, harmless spikes cause a false trip. Two tests should fail.
 
 ## System Architecture
 
@@ -60,7 +90,7 @@ Responsibilities:
 
 The C++ device and C# desktop application will communicate through a local TCP connection.
 
-Proposed communication configuration:
+Communication configuration:
 
 | Property | Value |
 |---|---|
@@ -72,38 +102,14 @@ Proposed communication configuration:
 
 Example commands:
 
-| Command | Description |
-|---|---|
-| `SET PICKUP 5.0` | Configure current pickup threshold. |
-| `SET DELAY 500` | Configure trip delay in milliseconds. |
-| `INJECT 10.0` | Simulate a current measurement. |
-| `STATUS` | Retrieve device status. |
-| `RESET` | Reset device state. |
+| Command | Meaning | Reply |
+|---|---|---|
+| `SET PICKUP 5.0` | Pickup, in amps | `OK` |
+| `SET CURVE DEFINITE` or `INVERSE` | How the wait is worked out | `OK` |
+| `SET DELAY 500` | Wait for the definite curve, in ms | `OK` |
+| `SET DIAL 1.0` | Scales the inverse curve | `OK` |
+| `INJECT 10.0 400` | 10 A flows for 400 ms | `OK` |
+| `STATUS` | Asks for the state | `NORMAL`, `TIMING` or `TRIPPED` |
+| `RESET` | Clears a trip and the timing | `OK` |
 
-*Note: The communication protocol and commands are subject to change during development.*
-
-## Development Roadmap
-
-- [ ] Implement initial C++ device simulation.
-- [ ] Develop and validate device operating logic.
-- [ ] Implement C++ TCP server.
-- [ ] Establish C# TCP client communication.
-- [ ] Develop the .NET desktop interface.
-- [ ] Implement automated test execution.
-- [ ] Implement expected-versus-actual result validation.
-- [ ] Develop PASS / FAIL reporting.
-- [ ] Add support for multiple device simulations.
-- [ ] Improve logging, error handling, and test coverage.
-
-## Development Focus
-
-This project is intended to provide practical experience in:
-
-- C++ application development.
-- C# and .NET desktop development.
-- TCP client-server communication.
-- Software integration.
-- Automated testing and test case design.
-- Debugging and error handling.
-- Object-oriented programming.
-- Software architecture and modular design.
+A bad command gets `ERROR` and a reason, and changes nothing. Changing a setting restarts the timing. Settings stay until the relay program is stopped. To use another port, start the relay with `--port 5001` and enter the same number in the app.

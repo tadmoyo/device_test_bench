@@ -1,1 +1,8 @@
 /.vscode
+
+# Build output
+/build/
+/bin/main*
+/bin/testmain*
+/bench/**/bin/
+/bench/**/obj/
